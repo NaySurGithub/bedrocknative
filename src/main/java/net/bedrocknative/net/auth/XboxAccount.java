@@ -10,6 +10,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.concurrent.TimeoutException;
 import net.bedrocknative.net.auth.window.SignInFailure;
+import net.bedrocknative.protocol.BedrockVersion;
 import net.lenni0451.commons.httpclient.HttpClient;
 import net.raphimc.minecraftauth.MinecraftAuth;
 import net.raphimc.minecraftauth.bedrock.BedrockAuthManager;
@@ -41,7 +42,7 @@ public final class XboxAccount {
       }
 
       prompt.requestingCode();
-      BedrockAuthManager account = BedrockAuthManager.create(HTTP, "1.26.63")
+      BedrockAuthManager account = BedrockAuthManager.create(HTTP, BedrockVersion.GAME_VERSION)
          .msaApplicationConfig(title.msaConfig())
          .deviceType(title.deviceType())
          .login((http, config) -> new BrowserDeviceCodeAuthService(http, config, (code, directUri) -> prompt.show(title, code, directUri)));
@@ -51,7 +52,7 @@ public final class XboxAccount {
 
    static BedrockAuthManager withRefreshToken(XboxTitle title, String refreshToken) throws IOException {
       try {
-         return BedrockAuthManager.create(HTTP, "1.26.63").msaApplicationConfig(title.msaConfig()).deviceType(title.deviceType()).login(refreshToken);
+         return BedrockAuthManager.create(HTTP, BedrockVersion.GAME_VERSION).msaApplicationConfig(title.msaConfig()).deviceType(title.deviceType()).login(refreshToken);
       } catch (MsaRequestException e) {
          throw new SignInFailure(SignInFailure.Reason.INCOMPLETE, "Microsoft refused the new sign-in's first renewal", e.getError());
       }
@@ -70,7 +71,7 @@ public final class XboxAccount {
 
    public static BedrockAuthManager fromJson(byte[] json) {
       JsonObject object = JsonParser.parseString(new String(json, StandardCharsets.UTF_8)).getAsJsonObject();
-      return BedrockAuthManager.fromJson(HTTP, "1.26.63", object);
+      return BedrockAuthManager.fromJson(HTTP, BedrockVersion.GAME_VERSION, object);
    }
 
    public static byte[] toJson(BedrockAuthManager account) {

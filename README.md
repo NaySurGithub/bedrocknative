@@ -22,14 +22,22 @@ reverse-engineering and security analysis.
 ./gradlew build -PbaseBundle=off   # build without the bundled base archive
 ```
 
-`gradle.properties` holds the real versions: Minecraft `26.3` with **official Mojang
-mappings** (Fabric publishes no Yarn for it), Fabric Loader `0.20.1`, Fabric API
-`0.166.2+26.3`. The shaded libraries are wired in `build.gradle` with the versions
-read from the jar's `pom.properties` (jackson, jose4j, aircompressor, nukkitx
-natives, expiringmap, cloudburst math); the cloudburstmc protocol/netty/nbt,
-MinecraftAuth and libdatachannel versions are the latest published and may need
-pinning to the exact build the mod used. **A clean compile is still not guaranteed** —
-decompiled sources routinely need manual fixes.
+Use JDK 25. The build targets Minecraft Java 26.3 with Fabric and resolves the
+protocol and transport libraries from Maven. No original mod jar is required.
+Bedrock 1.26.70 (protocol 2259) is the default. The 2193 and 2225 codecs remain
+available for older servers. The jar includes the NetherNet native library for
+the build host (macOS, Windows or glibc Linux on x86-64 or ARM64). Build with
+the base bundle enabled for the default skin.
+
+### Local connection test
+
+Start a disposable Falcon 1.26.70 server using NetherNet on port 19132 with
+`allow-unofficial-clients=true` and `online-mode=false` on a trusted network.
+Run `./gradlew runClient -PlocalConnectTest` with a graphical session. The client
+uses an offline test identity, rejects and then accepts the local server key,
+joins 127.0.0.1, walks, sends a test chat message, and reconnects. Check the
+`Dev nethernet test: SUMMARY` line in
+`run/logs/latest.log` for failures. The Gradle exit code alone cannot confirm a join.
 
 ## Mojang assets are not stored here
 
@@ -43,7 +51,7 @@ lands in `build/` and the jar, never in git.
 ## Removed from this copy
 
 - **Mojang assets** — the bundled `bedrock-samples` textures/sounds (fetched at build).
-- **Native binaries** — `.so` / `.dll` / `.exe` / `.dylib` helpers.
+- **Original native binaries** — Gradle resolves the NetherNet library from OpenCollab.
 - **Embedded secret** — a Discord webhook token that `ReportVault` carried for hidden
   telemetry (player name + Xbox gamertag + server, per join and on shutdown). The
   encrypted blob was stripped; `url()` returns `null`, which disables the report.

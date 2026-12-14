@@ -3,6 +3,7 @@ package net.bedrocknative;
 import java.util.function.Consumer;
 import net.bedrocknative.content.base.EmbeddedBase;
 import net.bedrocknative.perf.StartupClock;
+import net.bedrocknative.protocol.BedrockVersion;
 import net.bedrocknative.world.block.custom.CustomBlocks;
 import net.bedrocknative.world.entity.BedrockActorEntity;
 import net.bedrocknative.world.item.BedrockItems;
@@ -23,7 +24,7 @@ public final class BedrockNative implements ModInitializer {
    }
 
    public void onInitialize() {
-      LOGGER.info("BedrockNative targeting Bedrock {} (network protocol {})", "1.26.63", 2225);
+      LOGGER.info("BedrockNative targeting Bedrock {} (network protocol {})", BedrockVersion.GAME_VERSION, BedrockVersion.PROTOCOL_VERSION);
       if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
          StartupClock.step("embedded base", EmbeddedBase::prepare);
       }

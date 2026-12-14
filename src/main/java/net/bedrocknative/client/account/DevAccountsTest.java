@@ -47,6 +47,7 @@ import net.bedrocknative.net.auth.window.HelperCapture;
 import net.bedrocknative.net.auth.window.RedirectCapture;
 import net.bedrocknative.net.auth.window.SignInFailure;
 import net.bedrocknative.net.auth.window.WindowSignIns;
+import net.bedrocknative.protocol.BedrockVersion;
 import net.bedrocknative.ui.QrCode;
 import net.bedrocknative.ui.SignInData;
 import net.bedrocknative.ui.UiControl;
@@ -976,7 +977,7 @@ public final class DevAccountsTest {
    }
 
    private static BedrockAuthManager synthetic(String gamertag, String xuid) {
-      BedrockAuthManager account = BedrockAuthManager.create(MinecraftAuth.createHttpClient("BedrockNative dev test"), "1.26.63")
+      BedrockAuthManager account = BedrockAuthManager.create(MinecraftAuth.createHttpClient("BedrockNative dev test"), BedrockVersion.GAME_VERSION)
          .msaApplicationConfig(XboxTitle.ANDROID.msaConfig())
          .deviceType(XboxTitle.ANDROID.deviceType())
          .login(new MsaToken(System.currentTimeMillis() + 3600000L, "made-up-access-token", "made-up-refresh-token"));

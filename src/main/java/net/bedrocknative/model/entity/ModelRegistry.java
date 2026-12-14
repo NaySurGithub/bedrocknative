@@ -41,6 +41,7 @@ import net.bedrocknative.molang.MolangCache;
 import net.bedrocknative.molang.MolangEnv;
 import net.bedrocknative.molang.MolangProgram;
 import net.bedrocknative.molang.MolangVersion;
+import net.bedrocknative.protocol.BedrockVersion;
 import org.jspecify.annotations.Nullable;
 
 public final class ModelRegistry {
@@ -250,7 +251,7 @@ public final class ModelRegistry {
    }
 
    private static int engineVersion() {
-      return MolangVersion.parse("1.26.63");
+      return MolangVersion.parse(BedrockVersion.GAME_VERSION);
    }
 
    public @Nullable ClientEntityDef entity(String identifier) {

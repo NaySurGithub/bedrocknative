@@ -6,8 +6,9 @@ import org.jspecify.annotations.Nullable;
 public final class BedrockProtocols {
    public static final BedrockProtocol V26_52 = new BedrockProtocol(2193, "1.26.52", "26.50-26.52", "bedrock-26.50", CodecFixes::v2193);
    public static final BedrockProtocol V26_63 = new BedrockProtocol(2225, "1.26.63", "26.60-26.63", "bedrock-26.60", CodecFixes::v2225);
-   private static final List<BedrockProtocol> NEWEST_FIRST = List.of(V26_63, V26_52);
-   private static final List<BedrockProtocol> OLDEST_FIRST = List.of(V26_52, V26_63);
+   public static final BedrockProtocol V26_70 = new BedrockProtocol(2259, "1.26.70", "26.70", "bedrock-26.70", CodecFixes::v2259);
+   private static final List<BedrockProtocol> NEWEST_FIRST = List.of(V26_70, V26_63, V26_52);
+   private static final List<BedrockProtocol> OLDEST_FIRST = List.of(V26_52, V26_63, V26_70);
 
    private BedrockProtocols() {
    }
@@ -21,7 +22,7 @@ public final class BedrockProtocols {
    }
 
    public static BedrockProtocol latest() {
-      return V26_63;
+      return NEWEST_FIRST.getFirst();
    }
 
    public static @Nullable BedrockProtocol exact(int protocol) {

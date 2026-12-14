@@ -11,6 +11,7 @@ import net.bedrocknative.client.ui.JsonUiScreen;
 import net.bedrocknative.client.ui.MenuNotice;
 import net.bedrocknative.client.ui.NameTagRenderer;
 import net.bedrocknative.content.PackStack;
+import net.bedrocknative.protocol.BedrockVersion;
 import net.bedrocknative.text.BedrockText;
 import net.bedrocknative.ui.SplashText;
 import net.bedrocknative.ui.StartData;
@@ -78,7 +79,7 @@ public final class JsonUiStartScreen extends TitleScreen implements LobbyScreen,
    }
 
    public static String versionText() {
-      String version = "1.26.63";
+      String version = BedrockVersion.GAME_VERSION;
       return "v" + (version.startsWith("1.") ? version.substring(2) : version);
    }
 

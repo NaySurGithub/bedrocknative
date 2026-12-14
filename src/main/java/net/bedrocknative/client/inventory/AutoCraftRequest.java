@@ -81,7 +81,7 @@ final class AutoCraftRequest {
             if (i < consumes.size() && !consumes.get(i).isEmpty()) {
                ItemData item = request.get(sources.get(consumes.get(i).getFirst().source()));
                if (!item.isNull() && item.getDefinition() != null) {
-                  descriptor = new DefaultDescriptor(item.getDefinition(), item.getDamage() >= 0 && item.getDamage() <= 32767 ? item.getDamage() : 0);
+                  descriptor = new DefaultDescriptor(item.getDefinition(), item.getDamage() >= 0 && item.getDamage() <= 32767 ? item.getDamage() : 0, item.getDefinition().getIdentifier());
                }
             }
 
@@ -95,11 +95,11 @@ final class AutoCraftRequest {
    private static @Nullable ItemDescriptor wire(ItemDescriptor descriptor) {
       return switch (descriptor) {
          case DefaultDescriptor exact when exact.getItemId() == null || exact.getItemId().getIdentifier() == null -> null;
-         case DefaultDescriptor exact -> exact.getAuxValue() >= 0 && exact.getAuxValue() <= 32767 ? exact : new DefaultDescriptor(exact.getItemId(), 32767);
+         case DefaultDescriptor exact -> exact.getAuxValue() >= 0 && exact.getAuxValue() <= 32767 ? exact : new DefaultDescriptor(exact.getItemId(), 32767, exact.getIdentifier());
          case DeferredDescriptor named -> new DefaultDescriptor(
-            new SimpleItemDefinition(named.getFullName(), 0, false), named.getAuxValue() >= 0 && named.getAuxValue() <= 32767 ? named.getAuxValue() : 32767
+            new SimpleItemDefinition(named.getFullName(), 0, false), named.getAuxValue() >= 0 && named.getAuxValue() <= 32767 ? named.getAuxValue() : 32767, named.getFullName()
          );
-         case ComplexAliasDescriptor alias -> new DefaultDescriptor(new SimpleItemDefinition(alias.getName(), 0, false), 0);
+         case ComplexAliasDescriptor alias -> new DefaultDescriptor(new SimpleItemDefinition(alias.getName(), 0, false), 0, alias.getName());
          case ItemTagDescriptor tag -> tag;
          case MolangDescriptor molang -> molang;
          default -> null;

@@ -20,11 +20,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Base64.Encoder;
-import java.util.zip.GZIPInputStream;
 import javax.imageio.ImageIO;
 
 public final class BedrockSkin {
-   private static final String DEFAULT_STEVE = "/assets/bedrocknative/skins/steve.json.gz";
+   private static final String BASE_PACK = "/bedrocknative/base-pack/";
    public static final List<String> KEYS = List.of(
       "AnimatedImageData",
       "ArmSize",
@@ -58,14 +57,13 @@ public final class BedrockSkin {
    }
 
    public static BedrockSkin defaultSteve() {
-      try (InputStream raw = BedrockSkin.class.getResourceAsStream("/assets/bedrocknative/skins/steve.json.gz")) {
-         if (raw == null) {
-            throw new IllegalStateException("Missing bundled resource /assets/bedrocknative/skins/steve.json.gz");
+      try (InputStream texture = BedrockSkin.class.getResourceAsStream(BASE_PACK + "steve.png");
+           InputStream model = BedrockSkin.class.getResourceAsStream(BASE_PACK + "humanoid.custom.geo.json")) {
+         if (texture == null || model == null) {
+            throw new IllegalStateException("Default skin missing. Rebuild with the base bundle enabled.");
          }
-
-         try (InputStreamReader reader = new InputStreamReader(new GZIPInputStream(raw), StandardCharsets.UTF_8)) {
-            return new BedrockSkin(JsonParser.parseReader(reader).getAsJsonObject(), true);
-         }
+         String geometry = JsonParser.parseReader(new InputStreamReader(model, StandardCharsets.UTF_8)).toString();
+         return classic(ImageIO.read(texture), geometry, false);
       } catch (IOException e) {
          throw new UncheckedIOException(e);
       }
@@ -73,6 +71,14 @@ public final class BedrockSkin {
 
    public static BedrockSkin classicFromSkinPack(Path skinPack, String textureName, boolean slim) throws IOException {
       BufferedImage image = ImageIO.read(skinPack.resolve(textureName).toFile());
+      String geometry = JsonParser.parseString(Files.readString(skinPack.resolve("geometry.json"))).toString();
+      return classic(image, geometry, slim);
+   }
+
+   private static BedrockSkin classic(BufferedImage image, String geometry, boolean slim) throws IOException {
+      if (image == null) {
+         throw new IOException("Invalid skin texture");
+      }
       byte[] rgba = new byte[image.getWidth() * image.getHeight() * 4];
       int y = 0;
       int i = 0;
@@ -89,7 +95,6 @@ public final class BedrockSkin {
          y++;
       }
 
-      String geometry = JsonParser.parseString(Files.readString(skinPack.resolve("geometry.json"))).toString();
       Encoder b64 = Base64.getEncoder();
       JsonObject c = new JsonObject();
       c.addProperty("SkinId", UUID.nameUUIDFromBytes(rgba).toString());

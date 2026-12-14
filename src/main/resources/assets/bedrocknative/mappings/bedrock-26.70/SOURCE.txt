@@ -1,0 +1,2 @@
+GeyserMC Geyser, MIT
+core/src/main/resources/bedrock/{block_palette,data_driven_blocks}.26_70.nbt

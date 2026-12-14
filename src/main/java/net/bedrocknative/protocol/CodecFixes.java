@@ -10,11 +10,14 @@ import org.cloudburstmc.protocol.bedrock.codec.v2193.BedrockCodecHelper_v2193;
 import org.cloudburstmc.protocol.bedrock.codec.v2193.Bedrock_v2193;
 import org.cloudburstmc.protocol.bedrock.codec.v2225.BedrockCodecHelper_v2225;
 import org.cloudburstmc.protocol.bedrock.codec.v2225.Bedrock_v2225;
+import org.cloudburstmc.protocol.bedrock.codec.v2259.BedrockCodecHelper_v2259;
+import org.cloudburstmc.protocol.bedrock.codec.v2259.Bedrock_v2259;
 import org.cloudburstmc.protocol.bedrock.data.Ability;
 import org.cloudburstmc.protocol.bedrock.data.LevelEventType;
 import org.cloudburstmc.protocol.bedrock.data.PacketRecipient;
 import org.cloudburstmc.protocol.bedrock.data.entity.EntityFlag;
 import org.cloudburstmc.protocol.bedrock.data.inventory.ContainerSlotType;
+import org.cloudburstmc.protocol.bedrock.data.inventory.descriptor.ItemDescriptorWithCount;
 import org.cloudburstmc.protocol.bedrock.data.inventory.itemstack.request.TextProcessingEventOrigin;
 import org.cloudburstmc.protocol.bedrock.data.inventory.itemstack.request.action.ItemStackRequestAction;
 import org.cloudburstmc.protocol.bedrock.data.inventory.itemstack.request.action.ItemStackRequestActionType;
@@ -35,6 +38,10 @@ final class CodecFixes {
 
    static BedrockCodec v2225() {
       return fix(Bedrock_v2225.CODEC, CodecFixes.V2225Maps::helper, CodecFixes.V2225Maps.LEVEL_EVENTS_MAP, CodecFixes.V2225Maps.ENTITY_FLAGS_MAP);
+   }
+
+   static BedrockCodec v2259() {
+      return fix(Bedrock_v2259.CODEC, CodecFixes.V2259Maps::helper, CodecFixes.V2259Maps.LEVEL_EVENTS_MAP, CodecFixes.V2259Maps.ENTITY_FLAGS_MAP);
    }
 
    private static BedrockCodec fix(BedrockCodec codec, Supplier<BedrockCodecHelper> helper, TypeMap<LevelEventType> events, TypeMap<EntityFlag> entityFlags) {
@@ -66,6 +73,15 @@ final class CodecFixes {
 
       static BedrockCodecHelper helper() {
          return new CodecFixes.Wide2225(ENTITY_DATA, GAME_RULE_TYPES, ITEM_STACK_REQUEST_TYPES, CONTAINER_SLOT_TYPES, PLAYER_ABILITIES, TEXT_PROCESSING_ORIGINS);
+      }
+   }
+
+   private static final class V2259Maps extends Bedrock_v2259 {
+      static final TypeMap<LevelEventType> LEVEL_EVENTS_MAP = LEVEL_EVENTS;
+      static final TypeMap<EntityFlag> ENTITY_FLAGS_MAP = ENTITY_FLAGS;
+
+      static BedrockCodecHelper helper() {
+         return new CodecFixes.Wide2259(ENTITY_DATA, GAME_RULE_TYPES, ITEM_STACK_REQUEST_TYPES, CONTAINER_SLOT_TYPES, PLAYER_ABILITIES, TEXT_PROCESSING_ORIGINS);
       }
    }
 
@@ -110,6 +126,35 @@ final class CodecFixes {
          TypeMap<TextProcessingEventOrigin> textProcessingEventOrigins
       ) {
          super(entityData, gameRulesTypes, stackRequestActionTypes, containerSlotTypes, abilities, textProcessingEventOrigins);
+      }
+
+      @Override
+      public ImageData readImage(ByteBuf buffer, int maxSize) {
+         return super.readImage(buffer, Math.max(maxSize, 4194304));
+      }
+   }
+
+   static final class Wide2259 extends BedrockCodecHelper_v2259 {
+      Wide2259(
+         EntityDataTypeMap entityData,
+         TypeMap<Class<?>> gameRulesTypes,
+         TypeMap<ItemStackRequestActionType> stackRequestActionTypes,
+         TypeMap<ContainerSlotType> containerSlotTypes,
+         TypeMap<Ability> abilities,
+         TypeMap<TextProcessingEventOrigin> textProcessingEventOrigins
+      ) {
+         super(entityData, gameRulesTypes, stackRequestActionTypes, containerSlotTypes, abilities, textProcessingEventOrigins);
+      }
+
+      // 2259 uses the binary descriptor variant and a little-endian 16-bit count.
+      @Override
+      public ItemDescriptorWithCount readIngredient(ByteBuf buffer) {
+         return readIngredient2(buffer);
+      }
+
+      @Override
+      public void writeIngredient(ByteBuf buffer, ItemDescriptorWithCount ingredient) {
+         writeIngredient2(buffer, ingredient);
       }
 
       @Override

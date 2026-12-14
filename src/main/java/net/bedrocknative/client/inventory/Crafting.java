@@ -102,7 +102,7 @@ public final class Crafting {
             "Bedrock crafting recipes: {} shaped ({} not mirrored), {} shapeless; {} of {} shaped and shapeless recipes name a server-defined item, {} of them on the crafting table, making {}",
             new Object[]{
                this.shaped.size(),
-               this.shaped.stream().filter(recipe -> !recipe.isAssumeSymetry()).count(),
+               this.shaped.stream().filter(recipe -> !recipe.isAssumeSymmetry()).count(),
                this.shapeless.size(),
                custom.size(),
                packet.getShapedData().size() + packet.getShapelessData().size(),
@@ -218,7 +218,7 @@ public final class Crafting {
          if (recipe.getWidth() == right - left + 1
             && recipe.getHeight() == bottom - top + 1
             && better(recipe, best)
-            && (this.fits(recipe, grid, size, top, left, false) || recipe.isAssumeSymetry() && this.fits(recipe, grid, size, top, left, true))) {
+            && (this.fits(recipe, grid, size, top, left, false) || recipe.isAssumeSymmetry() && this.fits(recipe, grid, size, top, left, true))) {
             best = recipe;
          }
       }

@@ -950,7 +950,7 @@ final class DevCreativeTest {
                .shaped()
                .stream()
                .filter(recipe -> recipe.getId().equals("bedrocknative:ruby_corner"))
-               .map(recipe -> "assume symmetry " + recipe.isAssumeSymetry() + ", net id " + recipe.getNetId())
+               .map(recipe -> "assume symmetry " + recipe.isAssumeSymmetry() + ", net id " + recipe.getNetId())
                .toList()
          )
       );

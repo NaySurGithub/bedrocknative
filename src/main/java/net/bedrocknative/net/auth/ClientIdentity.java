@@ -18,6 +18,7 @@ import net.bedrocknative.net.BedrockCrypto;
 import net.bedrocknative.net.nethernet.IdpDomain;
 import net.bedrocknative.protocol.BedrockProtocol;
 import net.bedrocknative.protocol.BedrockProtocols;
+import net.bedrocknative.protocol.BedrockVersion;
 import net.bedrocknative.text.BedrockLocale;
 import net.raphimc.minecraftauth.bedrock.BedrockAuthManager;
 import net.raphimc.minecraftauth.bedrock.model.MinecraftMultiplayerToken;
@@ -180,7 +181,7 @@ public final class ClientIdentity {
    }
 
    JsonObject clientData(String serverHost, int serverPort) {
-      return this.clientData(serverHost, serverPort, "1.26.63");
+      return this.clientData(serverHost, serverPort, BedrockVersion.GAME_VERSION);
    }
 
    JsonObject clientData(String serverHost, int serverPort, String gameVersion) {
