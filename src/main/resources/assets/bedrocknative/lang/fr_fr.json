@@ -8,6 +8,10 @@
   "bedrocknative.packs.refresh": "Actualiser",
   "bedrocknative.packs.priority": "Les packs du haut sont prioritaires",
   "bedrocknative.packs.empty": "Aucun pack. Ajoute un fichier .mcpack ou .zip.",
-  "bedrocknative.packs.next": "Modifications appliquées à la prochaine connexion.",
-  "bedrocknative.packs.error": "Lecture ou sauvegarde impossible. Voir le journal."
+  "bedrocknative.packs.next": "Dépose ici tes fichiers .mcpack ou .zip.",
+  "bedrocknative.packs.error": "Erreur de pack. Consulte le journal.",
+  "bedrocknative.packs.global": "Utiliser les packs globaux",
+  "bedrocknative.packs.custom": "Ce serveur uniquement",
+  "bedrocknative.packs.importing": "Import en cours…",
+  "bedrocknative.packs.apply": "Terminé recharge les packs sans déconnexion."
 }

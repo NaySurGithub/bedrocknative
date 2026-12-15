@@ -49,6 +49,23 @@ public class LocalPackCheck {
          }
          LocalPacks.save(dir, List.of());
          assert LocalPacks.overlay(dir, 1, List.of()).isEmpty();
+         Path imports = root.resolve("imports");
+         String first = LocalPacks.importPack(imports, dir.resolve("01-test.mcpack"));
+         String second = LocalPacks.importPack(imports, dir.resolve("01-test.mcpack"));
+         assert !first.equals(second);
+         assert LocalPacks.preview(imports.resolve(first), "en_us").version().equals("1.0.0");
+         assert LocalPacks.scan(imports).enabled().isEmpty();
+         LocalPacks.save(imports, "Example.org:19132", List.of(second, first));
+         assert LocalPacks.scan(imports, "example.org:19132").enabled().equals(List.of(second, first));
+         assert LocalPacks.scan(imports, "example.org:19133").enabled().isEmpty();
+         LocalPacks.reset(imports, "example.org:19132");
+         assert LocalPacks.scan(imports, "example.org:19132").enabled().isEmpty();
+         try {
+            LocalPacks.importPack(imports, dir.resolve("00-bad.zip"));
+            throw new AssertionError("Invalid archive imported");
+         } catch (java.io.IOException expected) {
+            assert LocalPacks.scan(imports).available().size() == 2;
+         }
       } finally {
          try (var paths = Files.walk(root)) {
             for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);

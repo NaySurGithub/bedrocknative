@@ -8,16 +8,23 @@ reverse-engineering and security analysis.
 
 ## Local Bedrock resource packs
 
-Place a trusted `.mcpack`, `.zip`, or unpacked folder with `manifest.json` in
-`bedrock-resourcepacks` inside the Minecraft instance directory (next to `mods`).
-Open **Options → Bedrock Packs** from the main menu or pause menu. Use
-**Open folder** and **Refresh** to add files. Click a pack to toggle it, use
-the arrows to move it, then choose **Done**. The highest enabled pack wins.
-Cancel or Escape discards changes. Reconnect to apply the selection on any
-Bedrock server. All packs start enabled in filename order until the first
-save. After that, new packs start disabled. Local files override server resources,
-then the built-in assets provide the defaults. Accept server packs for any
-assets your own pack does not include. Behavior packs and scripts are not run.
+Open **Options → Bedrock Packs**. Drag trusted `.mcpack` or `.zip` files
+onto the screen, or use **Open folder** and **Refresh** for unpacked packs
+with a root `manifest.json`. Imports are copied into `bedrock-resourcepacks`
+beside `mods`. Duplicate filenames receive a numeric suffix. Hover over the
+pack name for its description, version and authors when provided.
+
+Click a pack to toggle it. Use the arrows to change priority. Higher packs
+override lower packs, followed by server packs and built-in assets. Accept
+server packs for assets your own pack does not include.
+
+- From the main menu, **Done** saves the global selection.
+- While connected, editing the list or importing a pack creates an override
+  for the current server address. **Done** applies it without disconnecting.
+  Click the profile button to return to global packs, then confirm with **Done**.
+- Cancel or Escape discards selection changes. Imported files stay on disk.
+  The original alphabetical defaults apply until the first save or import.
+  Behavior packs and scripts are not run.
 
 ## Layout (Fabric Loom)
 

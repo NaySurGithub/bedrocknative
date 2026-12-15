@@ -32,6 +32,40 @@ public final class ServerPacks {
    private volatile boolean leaving;
    private volatile boolean closed;
    private boolean applied;
+   private static ServerPacks current;
+   private List<PackSource> remote = List.of();
+   private int revision;
+
+   static String address() {
+      return current == null ? "" : current.server.ip;
+   }
+
+   public static void reloadLocal() {
+      ServerPacks session = current;
+      if (session == null || session.closed) return;
+      int request = ++session.revision;
+      String address = session.server.ip;
+      var directory = session.minecraft.gameDirectory.toPath().resolve("bedrock-resourcepacks");
+      java.util.concurrent.CompletableFuture.supplyAsync(
+         () -> LocalPacks.overlay(directory, ClientIdentity.memoryTier(), List.of(), address),
+         net.minecraft.util.Util.ioPool()
+      ).thenAcceptAsync(local -> {
+         if (session != current || session.closed || request != session.revision) {
+            local.forEach(PackSource::close);
+            return;
+         }
+         var combined = new java.util.ArrayList<>(local);
+         combined.addAll(session.remote);
+         PackStack.useServerPacks(combined);
+         session.applied = !combined.isEmpty();
+         BedrockText.useBedrockLanguage(BedrockLanguage.load(PackStack.active(), session.minecraft.options.languageCode));
+         BedrockTextures.packsChanged();
+         BedrockNative.LOGGER.info("Reloaded {} local Bedrock packs, preserving {} server packs", local.size(), session.remote.size());
+      }, session.minecraft).exceptionally(error -> {
+         BedrockNative.LOGGER.error("Failed to reload local packs", error);
+         return null;
+      });
+   }
 
    public ServerPacks(Minecraft minecraft, ServerData server, Screen connecting, Runnable leave, Runnable stackApplied) {
       this.minecraft = minecraft;
@@ -87,7 +121,7 @@ public final class ServerPacks {
 
    public void apply(List<? extends PackSource> serverPacks, String baseGameVersion, List<String> experiments) {
       List<PackSource> packs = LocalPacks.overlay(
-         this.minecraft.gameDirectory.toPath().resolve("bedrock-resourcepacks"), ClientIdentity.memoryTier(), serverPacks
+         this.minecraft.gameDirectory.toPath().resolve("bedrock-resourcepacks"), ClientIdentity.memoryTier(), serverPacks, this.server.ip
       );
       Map<String, String> language = packs.isEmpty()
          ? null
@@ -96,6 +130,9 @@ public final class ServerPacks {
          if (this.closed) {
             packs.forEach(PackSource::close);
          } else {
+            current = this;
+            this.revision++;
+            this.remote = List.copyOf(serverPacks);
             PackStack.selectBase(baseGameVersion, experiments);
             PackStack.useServerPacks(packs);
             this.applied = !packs.isEmpty();
@@ -125,6 +162,7 @@ public final class ServerPacks {
    }
 
    private void drop() {
+      if (current == this) current = null;
       PackStack.recordSkippedServerPacks(List.of());
       if (this.applied) {
          this.applied = false;

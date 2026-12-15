@@ -4,6 +4,12 @@ import com.mojang.blaze3d.Blaze3D;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import java.util.Collections;
 import java.util.List;
 import net.bedrocknative.BedrockNative;
@@ -27,6 +33,12 @@ public final class LocalPackScreen extends Screen {
    private int pages;
    private boolean loaded;
    private boolean error;
+   private final String server = ServerPacks.address();
+   private boolean inherit;
+   private boolean importing;
+   private int generation;
+   private final Map<Integer, Identifier> icons = new HashMap<>();
+   private static int nextIcon;
 
    private static Component label(String key) {
       return Component.translatable("bedrocknative.packs." + key);
@@ -53,11 +65,12 @@ public final class LocalPackScreen extends Screen {
       super(label("title"));
       this.parent = parent;
       this.directory = directory;
+      inherit = !server.isBlank() && !LocalPacks.hasProfile(directory, server);
    }
 
    private void scan() {
       try {
-         var selection = LocalPacks.scan(directory);
+         var selection = LocalPacks.scan(directory, inherit ? "" : server);
          available = selection.available();
          if (!loaded) enabled.addAll(selection.enabled());
          enabled.retainAll(available);
@@ -75,10 +88,20 @@ public final class LocalPackScreen extends Screen {
 
    @Override
    protected void init() {
+      clearIcons();
       if (!loaded) scan();
       int w = Math.min(390, width - 16);
       int x = (width - w) / 2;
-      int rows = Math.max(1, (height - 116) / 23);
+      int rows = Math.max(1, (height - 122) / 23);
+      if (!server.isBlank()) {
+         var scope = button(label(inherit ? "global" : "custom"), width / 2 - 100, 19, 200, () -> {
+            inherit = !inherit;
+            loaded = false;
+            enabled.clear();
+            rebuildWidgets();
+         });
+         scope.setTooltip(Tooltip.create(Component.literal(server)));
+      }
       pages = Math.max(1, Math.ceilDiv(available.size(), rows));
       page = Math.clamp(page, 0, pages - 1);
       List<String> names = new ArrayList<>(enabled);
@@ -90,15 +113,19 @@ public final class LocalPackScreen extends Screen {
          boolean active = index >= 0;
          Component status = label(active ? "on" : "off").copy().withColor(active ? 0x9FE870 : 0xCCCCCC);
          Runnable toggle = () -> {
+            inherit = false;
             if (active) enabled.remove(name);
             else enabled.add(name);
             rebuildWidgets();
          };
          button(status, x, y, 65, toggle);
-         button(Component.literal(name), x + 68, y, w - 116, toggle).setTooltip(Tooltip.create(Component.literal(name)));
+         Button row = button(Component.literal(name), x + 92, y, w - 140, toggle);
+         row.setTooltip(Tooltip.create(Component.literal(name)));
+         preview(name, row, y);
          for (int direction : new int[]{-1, 1}) {
             int target = index + direction;
             Button move = button(Component.literal(direction < 0 ? "↑" : "↓"), x + w - (direction < 0 ? 45 : 21), y, 21, () -> {
+               inherit = false;
                Collections.swap(enabled, index, target);
                page = target / rows;
                rebuildWidgets();
@@ -115,12 +142,79 @@ public final class LocalPackScreen extends Screen {
          button(Component.literal(">"), width / 2 + 25, y, 18, () -> { page++; rebuildWidgets(); }).active = page + 1 < pages;
       }
       button(CommonComponents.GUI_CANCEL, width / 2 - 104, height - 26, 100, this::onClose);
-      button(CommonComponents.GUI_DONE, width / 2 + 4, height - 26, 100, this::save).active = loaded;
+      button(CommonComponents.GUI_DONE, width / 2 + 4, height - 26, 100, this::save).active = loaded && !importing;
+   }
+
+   private void preview(String name, Button row, int y) {
+      int request = generation;
+      String language = minecraft.options.languageCode;
+      CompletableFuture.supplyAsync(() -> {
+         try {
+            return LocalPacks.preview(directory.resolve(name), language);
+         } catch (IOException | RuntimeException e) {
+            return null;
+         }
+      }, Util.ioPool()).thenAcceptAsync(info -> {
+         if (generation != request || info == null) return;
+         String title = info.title().equals("pack.name") ? name : info.title();
+         row.setMessage(Component.literal(title));
+         String details = title + "  v" + info.version() + "\n" + name;
+         if (!info.authors().isBlank()) details += "\n" + info.authors();
+         if (!info.description().isBlank()) details += "\n" + info.description();
+         row.setTooltip(Tooltip.create(Component.literal(details.substring(0, Math.min(600, details.length())))));
+         var icon = info.icon();
+         if (icon != null) {
+            icons.put(y, BedrockTextures.registerArgb("pack_preview/" + nextIcon++, icon.width(), icon.height(), icon.argb(), name));
+         }
+      }, minecraft);
+   }
+
+   private void clearIcons() {
+      generation++;
+      icons.values().forEach(BedrockTextures::releaseAfterTick);
+      icons.clear();
+   }
+
+   @Override
+   public void removed() {
+      clearIcons();
+      super.removed();
+   }
+
+   @Override
+   public void onFilesDrop(List<Path> files) {
+      if (importing || files.isEmpty()) return;
+      importing = true;
+      rebuildWidgets();
+      CompletableFuture.supplyAsync(() -> {
+         List<String> added = new ArrayList<>();
+         for (Path file : files) {
+            try {
+               added.add(LocalPacks.importPack(directory, file));
+            } catch (IOException | RuntimeException e) {
+               BedrockNative.LOGGER.warn("Could not import {}: {}", file, e.getMessage());
+            }
+         }
+         return added;
+      }, Util.ioPool()).thenAcceptAsync(added -> {
+         importing = false;
+         if (minecraft.gui.screen() != this) return;
+         scan();
+         error |= added.size() != files.size();
+         if (!added.isEmpty()) {
+            inherit = false;
+            enabled.addAll(0, added);
+            page = 0;
+         }
+         rebuildWidgets();
+      }, minecraft);
    }
 
    private void save() {
       try {
-         LocalPacks.save(directory, enabled);
+         if (inherit) LocalPacks.reset(directory, server);
+         else LocalPacks.save(directory, server, enabled);
+         if (server.equals(ServerPacks.address())) ServerPacks.reloadLocal();
          onClose();
       } catch (IOException e) {
          error = true;
@@ -136,11 +230,13 @@ public final class LocalPackScreen extends Screen {
    @Override
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
       super.extractRenderState(graphics, mouseX, mouseY, delta);
-      centered(graphics, title, 10, -1);
-      centered(graphics, label("priority"), 26, 0xFFBBBBBB);
+      centered(graphics, title, 6, -1);
+      if (server.isBlank()) centered(graphics, label("priority"), 26, 0xFFBBBBBB);
+      int x = (width - Math.min(390, width - 16)) / 2 + 68;
+      icons.forEach((y, id) -> graphics.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0F, 0F, 20, 20, 20, 20, 20, 20, -1));
       if (available.isEmpty()) centered(graphics, label("empty"), height / 2 - 18, -1);
       if (pages > 1) centered(graphics, Component.literal((page + 1) + "/" + pages), height - 62, -1);
-      centered(graphics, label(error ? "error" : "next"), height - 40, error ? 0xFFFF7777 : 0xFFCCCCCC);
+      centered(graphics, label(importing ? "importing" : error ? "error" : server.isBlank() ? "next" : "apply"), height - 40, error ? 0xFFFF7777 : 0xFFCCCCCC);
    }
 
    private void centered(GuiGraphicsExtractor graphics, Component text, int y, int color) {

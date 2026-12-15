@@ -118,7 +118,8 @@ public final class BedrockItemIcons {
          String icon = item.icon();
          if (icon != null) {
             request = iconRequest(item.identifier(), icon, item.iconFrame(), itemTextures);
-         } else if (item.block() != null) {
+         }
+         if (!available(request, stack, images) && item.block() != null) {
             if (terrainTextures == null) {
                terrainTextures = TextureData.read(stack, "textures/terrain_texture.json");
                blocksJson = blocksJson(stack);
@@ -127,7 +128,8 @@ public final class BedrockItemIcons {
             request = blockRequest(item, terrainTextures, blocksJson);
          }
 
-         if (request == null) {
+         if (!available(request, stack, images)) {
+            request = null;
             if (itemFiles == null) {
                itemFiles = PackItemFiles.read(stack);
             }
@@ -139,7 +141,11 @@ public final class BedrockItemIcons {
             }
          }
 
-         if (request != null && request.paths().stream().allMatch(path -> images.containsKey(path) || read(stack, path, images))) {
+         if (!available(request, stack, images) && itemTextures.containsKey(item.identifier())) {
+            request = iconRequest(item.identifier(), item.identifier(), 0, itemTextures);
+         }
+
+         if (available(request, stack, images)) {
             requests.add(request);
          } else {
             missing.add(item.identifier() + (icon != null ? " (" + icon + ")" : ""));
@@ -161,6 +167,10 @@ public final class BedrockItemIcons {
    private static BedrockItemIcons.@Nullable Request iconRequest(String identifier, String icon, int frame, Map<String, List<String>> itemTextures) {
       List<String> paths = TextureData.resolve(itemTextures, icon);
       return paths == null ? null : new BedrockItemIcons.Request(identifier, List.of(paths.get(Math.clamp(frame, 0, paths.size() - 1))), false);
+   }
+
+   private static boolean available(@Nullable Request request, PackStack stack, Map<String, NativeImage> images) {
+      return request != null && request.paths().stream().allMatch(path -> images.containsKey(path) || read(stack, path, images));
    }
 
    private static boolean read(PackStack stack, String path, Map<String, NativeImage> images) {
@@ -189,7 +199,7 @@ public final class BedrockItemIcons {
 
       for (Direction face : FACES) {
          String name = materialTexture(materials, face);
-         if (name == null) {
+         if (name == null || TextureData.resolve(terrain, name) == null) {
             name = blocksJsonTexture(textures, face);
          }
 

@@ -174,6 +174,13 @@ public final class CustomBlockLooks {
       }
 
       List<String> paths = TextureData.resolve(terrain, name);
+      if (paths == null && flipbooks.get(name, 0) == null) {
+         String alternate = blocksJsonTexture(entry, quad.face());
+         if (alternate != null && !alternate.equals(name)) {
+            name = alternate;
+            paths = TextureData.resolve(terrain, name);
+         }
+      }
       String still = paths != null && !paths.isEmpty() ? paths.getFirst() : null;
       FlipbookData.Flipbook flipbook = flipbooks.get(name, 0);
       if (flipbook != null) {

@@ -8,6 +8,10 @@
   "bedrocknative.packs.refresh": "Refresh",
   "bedrocknative.packs.priority": "Higher packs take priority",
   "bedrocknative.packs.empty": "No packs found. Add a .mcpack or .zip file.",
-  "bedrocknative.packs.next": "Changes apply on your next Bedrock connection.",
-  "bedrocknative.packs.error": "Could not read or save your packs. Check the log."
+  "bedrocknative.packs.next": "Drop .mcpack or .zip files here.",
+  "bedrocknative.packs.error": "Pack error. Check the game log.",
+  "bedrocknative.packs.global": "Use global packs",
+  "bedrocknative.packs.custom": "This server only",
+  "bedrocknative.packs.importing": "Importing packs…",
+  "bedrocknative.packs.apply": "Done reloads packs without disconnecting."
 }
