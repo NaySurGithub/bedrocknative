@@ -39,6 +39,16 @@ public class LocalPackCheck {
          } finally {
             packs.forEach(PackSource::close);
          }
+         LocalPacks.save(dir, List.of("02-folder", "01-test.mcpack", "../server", "02-folder"));
+         assert LocalPacks.scan(dir).enabled().equals(List.of("02-folder", "01-test.mcpack"));
+         var reordered = LocalPacks.overlay(dir, 1, List.of());
+         try {
+            assert new String(PackStack.of(reordered).texture("textures/shared").orElseThrow().data()).equals("folder");
+         } finally {
+            reordered.forEach(PackSource::close);
+         }
+         LocalPacks.save(dir, List.of());
+         assert LocalPacks.overlay(dir, 1, List.of()).isEmpty();
       } finally {
          try (var paths = Files.walk(root)) {
             for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);

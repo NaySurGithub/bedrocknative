@@ -1,0 +1,13 @@
+{
+  "bedrocknative.packs.title": "Packs Bedrock",
+  "bedrocknative.packs.on": "Activé",
+  "bedrocknative.packs.off": "Désactivé",
+  "bedrocknative.packs.up": "Monter",
+  "bedrocknative.packs.down": "Descendre",
+  "bedrocknative.packs.folder": "Ouvrir le dossier",
+  "bedrocknative.packs.refresh": "Actualiser",
+  "bedrocknative.packs.priority": "Les packs du haut sont prioritaires",
+  "bedrocknative.packs.empty": "Aucun pack. Ajoute un fichier .mcpack ou .zip.",
+  "bedrocknative.packs.next": "Modifications appliquées à la prochaine connexion.",
+  "bedrocknative.packs.error": "Lecture ou sauvegarde impossible. Voir le journal."
+}

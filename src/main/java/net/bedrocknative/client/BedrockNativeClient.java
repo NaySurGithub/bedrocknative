@@ -88,6 +88,7 @@ public final class BedrockNativeClient implements ClientModInitializer {
          BedrockForms.registerScreenHooks();
          BedrockEmotes.register();
          AccountScreenHooks.register();
+         net.bedrocknative.client.content.LocalPackScreen.register();
          AccountManager.registerWindowSignIn();
          BedrockItemTooltips.register();
       });

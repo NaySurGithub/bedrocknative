@@ -1,0 +1,13 @@
+{
+  "bedrocknative.packs.title": "Bedrock Packs",
+  "bedrocknative.packs.on": "Enabled",
+  "bedrocknative.packs.off": "Disabled",
+  "bedrocknative.packs.up": "Move up",
+  "bedrocknative.packs.down": "Move down",
+  "bedrocknative.packs.folder": "Open folder",
+  "bedrocknative.packs.refresh": "Refresh",
+  "bedrocknative.packs.priority": "Higher packs take priority",
+  "bedrocknative.packs.empty": "No packs found. Add a .mcpack or .zip file.",
+  "bedrocknative.packs.next": "Changes apply on your next Bedrock connection.",
+  "bedrocknative.packs.error": "Could not read or save your packs. Check the log."
+}
