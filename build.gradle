@@ -207,3 +207,18 @@ if (providers.gradleProperty('localConnectTest').isPresent()) {
         systemProperty 'bedrocknative.nethernetJoin', '127.0.0.1:19132'
     }
 }
+
+tasks.register('localPackCheck', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'LocalPackCheck'
+    enableAssertions = true
+    workingDir = layout.buildDirectory.get().asFile
+}
+
+tasks.named('test') {
+    exclude 'LocalPackCheck.class'
+}
+tasks.named('check') {
+    dependsOn localPackCheck
+}

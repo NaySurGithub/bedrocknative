@@ -159,7 +159,7 @@ public final class BedrockItemIcons {
    }
 
    private static BedrockItemIcons.@Nullable Request iconRequest(String identifier, String icon, int frame, Map<String, List<String>> itemTextures) {
-      List<String> paths = itemTextures.get(icon);
+      List<String> paths = TextureData.resolve(itemTextures, icon);
       return paths == null ? null : new BedrockItemIcons.Request(identifier, List.of(paths.get(Math.clamp(frame, 0, paths.size() - 1))), false);
    }
 
@@ -193,7 +193,7 @@ public final class BedrockItemIcons {
             name = blocksJsonTexture(textures, face);
          }
 
-         List<String> found = name == null ? null : terrain.get(name);
+         List<String> found = name == null ? null : TextureData.resolve(terrain, name);
          if (found == null) {
             return null;
          }

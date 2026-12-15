@@ -173,7 +173,7 @@ public final class CustomBlockLooks {
          return null;
       }
 
-      List<String> paths = terrain.get(name);
+      List<String> paths = TextureData.resolve(terrain, name);
       String still = paths != null && !paths.isEmpty() ? paths.getFirst() : null;
       FlipbookData.Flipbook flipbook = flipbooks.get(name, 0);
       if (flipbook != null) {

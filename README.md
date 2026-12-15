@@ -6,6 +6,16 @@ Java speak the Bedrock protocol natively (RakNet / NetherNet) with Bedrock mecha
 Recovered with [Vineflower](https://github.com/Vineflower/vineflower) for
 reverse-engineering and security analysis.
 
+## Local Bedrock resource packs
+
+Place a trusted `.mcpack`, `.zip`, or unpacked folder with `manifest.json` in
+`bedrock-resourcepacks` inside the Minecraft instance directory (next to `mods`).
+Disconnect before replacing files and reconnect to refresh. Packs apply to all
+Bedrock servers. The first filename in sorted order wins, so use prefixes like
+`01-custom.mcpack` and `02-base.zip`. Local files override server resources,
+then the built-in assets provide the defaults. Accept server packs for any
+assets your own pack does not include. Behavior packs and scripts are not run.
+
 ## Layout (Fabric Loom)
 
 | Path | Contents |

@@ -6,7 +6,9 @@ import java.util.function.Consumer;
 import net.bedrocknative.BedrockNative;
 import net.bedrocknative.client.form.PackPromptScreen;
 import net.bedrocknative.client.net.SessionTimeline;
+import net.bedrocknative.content.LocalPacks;
 import net.bedrocknative.content.PackSource;
+import net.bedrocknative.net.auth.ClientIdentity;
 import net.bedrocknative.content.PackStack;
 import net.bedrocknative.net.client.PackChoice;
 import net.bedrocknative.net.client.PackOffer;
@@ -83,7 +85,10 @@ public final class ServerPacks {
       this.progress = progress;
    }
 
-   public void apply(List<? extends PackSource> packs, String baseGameVersion, List<String> experiments) {
+   public void apply(List<? extends PackSource> serverPacks, String baseGameVersion, List<String> experiments) {
+      List<PackSource> packs = LocalPacks.overlay(
+         this.minecraft.gameDirectory.toPath().resolve("bedrock-resourcepacks"), ClientIdentity.memoryTier(), serverPacks
+      );
       Map<String, String> language = packs.isEmpty()
          ? null
          : BedrockLanguage.load(PackStack.over(packs, PackStack.base(baseGameVersion, experiments)), this.minecraft.options.languageCode);

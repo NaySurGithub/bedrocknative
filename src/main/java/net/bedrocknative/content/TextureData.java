@@ -31,6 +31,21 @@ public final class TextureData {
       return merge(stack, file, null).all();
    }
 
+   public static @Nullable List<String> resolve(Map<String, List<String>> table, String name) {
+      List<String> exact = table.get(name);
+      if (exact != null) {
+         return exact;
+      }
+      // Some servers qualify an atlas key that the pack declares without its namespace.
+      String key = name.substring(name.indexOf(':') + 1);
+      List<String> shortName = table.get(key);
+      if (shortName != null) {
+         return shortName;
+      }
+      String path = PackStack.normalize(key);
+      return path != null && path.startsWith("textures/") ? List.of(path) : null;
+   }
+
    public static TextureData.Views readViews(PackStack stack, String file, Predicate<PackSource> server) {
       return merge(stack, file, server);
    }
